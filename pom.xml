@@ -5,9 +5,9 @@
     <modelVersion>4.0.0</modelVersion>
     <groupId>pe.utp</groupId>
     <artifactId>inventario-web-apf1</artifactId>
-    <version>2.0.0</version>
+    <version>3.0.0</version>
     <packaging>war</packaging>
-    <name>Inventario Nova Lima - Avance APF2 con JSF</name>
+    <name>Inventario Nova Lima - Proyecto Final con JSF y API REST</name>
     <properties>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <maven.compiler.release>17</maven.compiler.release>
@@ -28,14 +28,36 @@
         <!-- Mojarra 2.3: API + implementación de JSF, necesario en Tomcat 9 -->
         <dependency>
             <groupId>org.glassfish</groupId>
-            <artifactId>javax.faces</artifactId>
+            <!-- Mojarra 2.3.21 se publica con artifactId jakarta.faces,
+                 pero conserva los paquetes javax.faces usados por Tomcat 9. -->
+            <artifactId>jakarta.faces</artifactId>
             <version>2.3.21</version>
+        </dependency>
+        <!-- API de Expression Language 3.x (paquetes javax.el) requerida
+             para compilar los Managed Beans; Tomcat 9 aporta EL en ejecución. -->
+        <dependency>
+            <groupId>jakarta.el</groupId>
+            <artifactId>jakarta.el-api</artifactId>
+            <version>3.0.3</version>
+            <scope>provided</scope>
+        </dependency>
+        <!-- Tomcat 9 no incluye CDI; Mojarra JSF 2.3 necesita proveedor CDI
+             para funciones de Faces 2.3 (Weld 3 usa paquetes javax.*). -->
+        <dependency>
+            <groupId>org.jboss.weld.servlet</groupId>
+            <artifactId>weld-servlet-shaded</artifactId>
+            <version>3.1.9.Final</version>
         </dependency>
         <dependency>
             <groupId>com.mysql</groupId>
             <artifactId>mysql-connector-j</artifactId>
             <version>8.4.0</version>
         </dependency>
+        <!-- API REST (JAX-RS javax.*) para Tomcat 9. -->
+        <dependency><groupId>org.glassfish.jersey.containers</groupId><artifactId>jersey-container-servlet</artifactId><version>2.41</version></dependency>
+        <dependency><groupId>org.glassfish.jersey.inject</groupId><artifactId>jersey-hk2</artifactId><version>2.41</version></dependency>
+        <dependency><groupId>org.glassfish.jersey.media</groupId><artifactId>jersey-media-json-binding</artifactId><version>2.41</version></dependency>
+        <dependency><groupId>org.junit.jupiter</groupId><artifactId>junit-jupiter</artifactId><version>5.11.4</version><scope>test</scope></dependency>
     </dependencies>
     <build>
         <!-- Se conserva el contexto del APF1 para continuidad y enlaces existentes. -->
@@ -46,6 +68,11 @@
                 <artifactId>maven-compiler-plugin</artifactId>
                 <version>3.13.0</version>
                 <configuration><release>17</release></configuration>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <version>3.2.5</version>
             </plugin>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>

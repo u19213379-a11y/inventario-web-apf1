@@ -48,6 +48,12 @@ public class ProductoBean implements Serializable {
         catch(SQLException ex){mensaje(FacesMessage.SEVERITY_ERROR,"Error consultando productos.");}
     }
     public void registrar(){
+        SesionBean sesion=FacesContext.getCurrentInstance().getApplication().evaluateExpressionGet(
+            FacesContext.getCurrentInstance(),"#{sesionBean}",SesionBean.class);
+        if(sesion==null || !sesion.isAdmin()){
+            mensaje(FacesMessage.SEVERITY_ERROR,"Solo el administrador puede registrar productos.");
+            return;
+        }
         try{
             dao.registrar(nuevo);
             nuevo=new Producto();pagina=0;actualizarTabla();
