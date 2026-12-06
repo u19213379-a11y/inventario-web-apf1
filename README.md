@@ -1,85 +1,40 @@
 # Sistema web de control de inventario — Distribuidora Nova Lima S.A.C.
 
-**Curso:** Desarrollo Web Integrado · **Equipo:** Paisic Campos Anil, Yucra Mamani Vanesa y Thomas Romani Arbieto · **UTP 2026-2**
+Proyecto del curso Desarrollo Web Integrado (UTP), desarrollado por **Anil Paisic Campos, Vanessa Yucra Mamani y Thomas Romani Arbieto**.
 
-Consolidamos el proyecto que iniciamos en el APF1 y desarrollamos su segunda etapa con JavaServer Faces (JSF), Facelets, Managed Beans y Bootstrap. Seguimos utilizando el mismo esquema MySQL `inventario_apf1`, la estructura Maven y el nombre del WAR `inventario-web-apf1`.
+## Tecnologías
 
-## 1. Qué incorporamos
+Java 17, Maven, Apache Tomcat 9, JavaServer Faces 2.3, Bootstrap 5, JDBC, MySQL 8 y API REST JAX-RS (Jersey 2) con JSON-B.
 
-- Autenticación por usuario de MySQL con roles ADMIN y ENCARGADO (ya no se usa la contraseña fija del antiguo Servlet).
-- Dashboard con indicadores y movimientos recientes.
-- Alta y búsqueda de productos con paginación de `<h:dataTable>`.
-- Gestión de categorías reservada al rol ADMIN.
-- Entradas y salidas con control de stock y transacciones SQL.
-- Reportes de reposición cuando el stock es menor o igual al mínimo.
-- Bootstrap 5.3.3, plantilla Facelets reutilizable y formularios JSF.
-- Retrocompatibilidad de URLs anteriores del APF1 mediante redirecciones (Servlets/JSP); **las pantallas activas son `.xhtml`**.
-- Prototipos A, B y C del APF1 conservados en `src/main/webapp/prototipos/`.
+## Funciones
 
-## 2. Requisitos
+Inicio de sesión con PBKDF2, administración de categorías y productos, movimientos de entrada/salida con transacciones, alertas de stock, reportes y API REST versionada de productos (`/api/v1/productos`). El stock solo se modifica desde los movimientos de inventario.
 
-- Java JDK 17, Maven 3.9+ y NetBeans 17+.
-- **Apache Tomcat 9**, no Tomcat 10/11 (el proyecto usa bibliotecas `javax.*`).
-- MySQL Server 8.x y Workbench.
-- Conexión a Internet para los recursos Bootstrap vía CDN.
+## Abrir y compilar en NetBeans 25 (Java 17 + Tomcat 9)
 
-## 3. Preparación de la base de datos
+1. Descomprimir este proyecto y abrir **la carpeta `inventario-web-apf1`** desde **File > Open Project**. No abrir la carpeta contenedora del ZIP de entrega.
+2. Verificar que el proyecto use **JDK 17** y un servidor **Apache Tomcat 9** (Tomcat 10/11 usa la familia `jakarta.*` y no es compatible con esta configuración `javax.*`).
+3. Hacer clic derecho en el proyecto > **Clean and Build**. La primera compilación requiere conexión a Internet para descargar dependencias Maven; no es necesario ejecutar `mvn` desde CMD si NetBeans ya incluye Maven.
+4. Las dependencias de JSF están corregidas: `org.glassfish:jakarta.faces:2.3.21` (paquetes `javax.faces`) y `jakarta.el:jakarta.el-api:3.0.3` (paquetes `javax.el`, alcance `provided`). Weld 3 proporciona CDI para Tomcat 9.
+5. Configurar MySQL y las variables `DB_USER`, `DB_PASSWORD` antes de ejecutar; si NetBeans lanza Tomcat, deben estar disponibles para **el proceso del servidor**, no solo para CMD.
+6. Cuando `Clean and Build` concluya correctamente, iniciar Tomcat y acceder a `http://localhost:8080/inventario-web-apf1/login.xhtml`.
 
-**Antes de ejecutar scripts sobre una base existente, realizamos una copia de seguridad en MySQL.**
+**Validación real de compilación:** en NetBeans 25 se ejecutó Maven `clean install` el 5 de diciembre de 2026 con **BUILD SUCCESS**, compilación de 34 clases Java y 11 pruebas JUnit aprobadas. Esto no acredita el despliegue de Tomcat ni la conexión MySQL.
 
-- `database/inventario_apf1.sql`: script **histórico del APF1**; no volver a ejecutarlo sobre una base ya creada, pues sus `CREATE TABLE` e `INSERT` no están diseñados para migraciones.
-- `database/inventario_apf2.sql`: script actualizado que crea tablas ausentes y migra únicamente las dos contraseñas de demostración del APF1 cuando siguen siendo `123456`. Conserva el nombre de base `inventario_apf1` y las cuatro entidades.
+## Instalación local
 
-En MySQL Workbench abrimos y ejecutamos `database/inventario_apf2.sql`. Si ya existían datos reales, revisamos las sentencias de carga de demostración antes de aplicarlas. No es un script para producción.
+1. Instalar JDK 17, Maven 3.9+, Tomcat 9 y MySQL 8.
+2. Crear respaldo si existe una BD del APF1. Ejecutar `database/inventario_apf2.sql` en una base de práctica; no es un script de producción. Para entorno nuevo, consultar `database/crear_usuario_mysql.sql`, reemplazando la contraseña.
+3. Definir variables de entorno `DB_USER`, `DB_PASSWORD` y opcionalmente `DB_URL=jdbc:mysql://localhost:3306/inventario_apf1?serverTimezone=America/Lima` en el proceso que lanza Tomcat.
+4. Ejecutar `mvn clean test package` desde la raíz del proyecto. Desplegar `target/inventario-web-apf1.war` en Tomcat 9.
+5. Acceder a `http://localhost:8080/inventario-web-apf1/login.xhtml`.
 
-### Variables de conexión (configurar en el proceso de Tomcat)
+## API REST y pruebas
 
-- `DB_URL=jdbc:mysql://localhost:3306/inventario_apf1?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=America/Lima`
-- `DB_USER=root` (ejemplo de desarrollo)
-- `DB_PASSWORD=CLAVE_LOCAL_DE_MYSQL`
+La colección para Postman está en `postman/NovaLima_Productos.postman_collection.json`; crea primero una sesión con POST `/api/v1/auth/login`. Los métodos POST, PUT y DELETE requieren rol ADMIN y cabecera `X-Nova-CSRF`. El usuario encargado puede consultar pero no modificar productos por API. Todos los endpoints son privados; no se expone CORS.
 
-En Windows, las variables definidas en otra consola no siempre pasan al proceso de Tomcat que ejecuta NetBeans. Podemos configurarlas en el entorno del servidor local, sin publicarlas en GitHub ni dentro del proyecto. La aplicación usa `ConexionBD` y no almacena claves de MySQL en el código.
+Para la base de demostración del curso, utilizar las credenciales entregadas por el responsable del laboratorio y cambiarlas antes de publicar. No introducir contraseñas en GitHub.
 
-### Usuarios académicos de prueba
+## Consideraciones de seguridad
 
-| Rol | Correo | Clave de demostración |
-|---|---|---|
-| Administrador | `admin@utp.edu.pe` | `NovaDemo2026!` |
-| Encargado | `almacen@utp.edu.pe` | `Almacen2026!` |
-
-Las claves se comparan usando PBKDF2-HMAC-SHA256 con salt (solo demostración local). Evitamos usar estas cuentas en una instalación real.
-
-## 4. Compilación y despliegue
-
-1. Abrimos esta carpeta, que contiene `pom.xml`, como **proyecto Maven** en NetBeans.
-2. Seleccionamos JDK 17 y Tomcat 9.
-3. Ejecutamos `mvn clean package` dentro de la carpeta raíz.
-4. Si el comando finaliza con `BUILD SUCCESS`, copiamos `target/inventario-web-apf1.war` al directorio `webapps` de Tomcat 9 o lo ejecutamos desde NetBeans.
-5. Abrimos `http://localhost:8080/inventario-web-apf1/` y comprobamos el inicio de sesión, productos, movimientos y reportes.
-
-El `web.xml` del APF2 configura `FacesServlet` con mapeo `*.xhtml`.
-
-## 5. Organización
-
-| Ubicación | Uso |
-|---|---|
-| `src/main/java/pe/utp/inventario/bean` | Managed Beans JSF |
-| `src/main/java/pe/utp/inventario/dao` | Consultas y operaciones JDBC |
-| `src/main/java/pe/utp/inventario/model` | Clases de dominio |
-| `src/main/java/pe/utp/inventario/config` | Conexión, PBKDF2 y filtro de acceso |
-| `src/main/java/pe/utp/inventario/servlet` | Redirecciones compatibles con rutas APF1 |
-| `src/main/webapp/*.xhtml` | Páginas principales de Facelets |
-| `src/main/webapp/prototipos` | Alternativas visuales del primer avance |
-| `src/main/webapp/*.jsp` | Redirecciones compatibles con antiguas URLs |
-| `src/main/webapp/WEB-INF` | `web.xml`, `faces-config.xml` y plantilla |
-| `database/` | SQL de APF1 y de APF2 |
-| `docs/` | Diagramas y notas históricas |
-| `scripts/` | Comprobaciones y guía de evidencias |
-
-## 6. Pruebas y entrega
-
-El código se ha revisado de forma estática, pero **no contamos aún con una ejecución comprobada de Maven/Tomcat/MySQL en la computadora del equipo**. Antes de presentar las capturas del APF2 debemos confirmar el despliegue y completar `PLAN_PRUEBAS.md`.
-
-Conservamos la evolución del APF1 en los commits del mismo repositorio GitHub. La captura del historial de commits debe corresponder a cambios realmente publicados por los integrantes; no se inventarán capturas ni colaboradores.
-
-Consulta `PASOS_GITHUB.md` para subir los cambios y `scripts/guia_capturas.md` para las evidencias de la rúbrica.
+No usar las cuentas de demostración en producción. Configurar HTTPS, respaldos, un usuario MySQL con permisos mínimos y protección adicional contra intentos repetidos de inicio de sesión antes de exponer el servicio a Internet. La implementación actual corresponde a un entorno académico local.

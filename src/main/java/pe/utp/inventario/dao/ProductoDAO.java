@@ -80,4 +80,41 @@ public class ProductoDAO implements java.io.Serializable {
             ps.setInt(5,p.getStockMinimo());ps.executeUpdate();
         }
     }
+    public Producto buscarPorId(int id) throws SQLException {
+        if(id<=0) return null;
+        try(Connection con=ConexionBD.obtenerConexion();PreparedStatement ps=con.prepareStatement(BASE+" AND p.id_producto=?")) {
+            ps.setInt(1,id);
+            try(ResultSet rs=ps.executeQuery()){return rs.next()?leer(rs):null;}
+        }
+    }
+
+    /** Crea producto con stock inicial 0 y devuelve su identificador. */
+    public int crear(Producto p) throws SQLException {
+        String sql="INSERT INTO productos(id_categoria,nombre,descripcion,unidad_medida,stock_actual,stock_minimo,estado) VALUES (?,?,?,?,0,?,1)";
+        try(Connection con=ConexionBD.obtenerConexion();
+            PreparedStatement ps=con.prepareStatement(sql,Statement.RETURN_GENERATED_KEYS)) {
+            ps.setInt(1,p.getIdCategoria());ps.setString(2,p.getNombre().trim());
+            ps.setString(3,p.getDescripcion());ps.setString(4,p.getUnidadMedida());ps.setInt(5,p.getStockMinimo());
+            if(ps.executeUpdate()!=1)throw new SQLException("No se creó el producto");
+            try(ResultSet keys=ps.getGeneratedKeys()){if(keys.next())return keys.getInt(1);}
+            throw new SQLException("No se recuperó identificador");
+        }
+    }
+    /** No altera stock_actual para conservar trazabilidad del movimiento. */
+    public boolean actualizar(int id, Producto p) throws SQLException {
+        String sql="UPDATE productos SET id_categoria=?,nombre=?,descripcion=?,unidad_medida=?,stock_minimo=? WHERE id_producto=? AND estado=1";
+        try(Connection con=ConexionBD.obtenerConexion();PreparedStatement ps=con.prepareStatement(sql)) {
+            ps.setInt(1,p.getIdCategoria());ps.setString(2,p.getNombre().trim());
+            ps.setString(3,p.getDescripcion());ps.setString(4,p.getUnidadMedida());
+            ps.setInt(5,p.getStockMinimo());ps.setInt(6,id);
+            return ps.executeUpdate()==1;
+        }
+    }
+    /** Baja lógica: conserva los movimientos y la integridad referencial. */
+    public boolean desactivar(int id) throws SQLException {
+        try(Connection con=ConexionBD.obtenerConexion();
+            PreparedStatement ps=con.prepareStatement("UPDATE productos SET estado=0 WHERE id_producto=? AND estado=1")) {
+            ps.setInt(1,id);return ps.executeUpdate()==1;
+        }
+    }
 }

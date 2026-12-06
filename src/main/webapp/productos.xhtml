@@ -25,7 +25,7 @@
             <h:commandButton action="#{productoBean.siguiente}" value="Siguiente" disabled="#{not productoBean.haySiguiente}" styleClass="btn btn-outline-secondary btn-sm" /></div></h:form>
         </div></div>
       </div>
-      <div class="col-lg-4"><div class="card surface-card"><div class="card-body p-4">
+      <div class="col-lg-4"><h:panelGroup layout="block" rendered="#{sesionBean.admin}"><div class="card surface-card"><div class="card-body p-4">
         <h2 class="h5 fw-bold mb-2">Nuevo producto</h2><p class="small text-secondary mb-3">El stock inicial es cero; luego registra una entrada.</p>
         <h:form id="formProducto">
           <div class="mb-3"><h:outputLabel for="nombre" value="Nombre *" styleClass="form-label fw-semibold" /><h:inputText id="nombre" value="#{productoBean.nuevo.nombre}" required="true" requiredMessage="Ingresa un nombre." maxlength="120" styleClass="form-control" /><h:message for="nombre" styleClass="text-danger small" /></div>
@@ -36,7 +36,7 @@
           <h:commandButton value="Guardar producto" action="#{productoBean.registrar}" styleClass="btn btn-primary w-100" />
         </h:form>
         <button type="button" class="btn btn-link btn-sm ps-0 mt-2" data-bs-toggle="modal" data-bs-target="#modalAyuda">¿Cómo funciona el stock?</button>
-      </div></div></div>
+      </div></div></h:panelGroup></div>
       </div>
       <div class="modal fade" id="modalAyuda" tabindex="-1" aria-labelledby="modalTitulo" aria-hidden="true"><div class="modal-dialog modal-dialog-centered"><div class="modal-content"><div class="modal-header"><h2 class="h5 modal-title" id="modalTitulo">Acerca del inventario</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button></div><div class="modal-body">Cada producto se crea con stock 0. Para agregar unidades, entra en Movimientos y registra una ENTRADA. Una SALIDA nunca puede dejar el stock negativo.</div><div class="modal-footer"><button type="button" class="btn btn-primary" data-bs-dismiss="modal">Entendido</button></div></div></div></div>
     </ui:define>

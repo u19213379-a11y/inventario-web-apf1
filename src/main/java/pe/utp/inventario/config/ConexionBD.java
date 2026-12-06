@@ -17,11 +17,12 @@ public final class ConexionBD {
     }
 
     public static Connection obtenerConexion() throws SQLException {
-        return DriverManager.getConnection(
-            valor("DB_URL", URL_POR_DEFECTO),
-            valor("DB_USER", "root"),
-            valor("DB_PASSWORD", "")
-        );
+        String user=System.getenv("DB_USER");
+        String password=System.getenv("DB_PASSWORD");
+        if(user==null || user.isBlank() || password==null) {
+            throw new SQLException("Configura DB_USER y DB_PASSWORD en el servidor; no uses root en producción.");
+        }
+        return DriverManager.getConnection(valor("DB_URL",URL_POR_DEFECTO),user,password);
     }
 
     public static boolean probarConexion() {
